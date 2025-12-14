@@ -1,0 +1,59 @@
+<div class="communication-container">
+  <h1>Event Communication Center</h1>
+
+  <div class="events-section">
+    <h2>Select an Event</h2>
+    <div class="events-list">
+      <div *ngFor="let event of events" class="event-item" [class.selected]="selectedEvent?.id === event.id">
+        <h3>{{ event.title }}</h3>
+        <p>{{ event.description | slice: 0:50 }}...</p>
+        <button (click)="selectEvent(event)" class="btn-select">
+          {{ selectedEvent?.id === event.id ? 'Selected' : 'Select' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="selectedEvent" class="messages-section">
+    <h2>Discussion Board: {{ selectedEvent.title }}</h2>
+
+    <div class="post-message">
+      <h3>Post a Message</h3>
+      <form (ngSubmit)="postMessage()">
+        <div class="form-group">
+          <label>
+            <input type="checkbox" [(ngModel)]="formData.isAnnouncement" name="isAnnouncement">
+            Post as Announcement
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label>Message:</label>
+          <textarea [(ngModel)]="formData.content" name="content" rows="4" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">Post Message</button>
+      </form>
+    </div>
+
+    <div class="messages-list">
+      <h3>Messages ({{ messages.length }})</h3>
+      <div *ngIf="messages.length > 0">
+        <div *ngFor="let message of messages" class="message-card" [class.announcement]="message.isAnnouncement">
+          <div class="message-header">
+            <strong>{{ message.sender }}</strong>
+            <span class="timestamp">{{ message.timestamp | date: 'short' }}</span>
+            <span *ngIf="message.isAnnouncement" class="announcement-badge">Announcement</span>
+          </div>
+          <p class="message-content">{{ message.content }}</p>
+          <button (click)="deleteMessage(message.id)" class="btn-delete">Delete</button>
+        </div>
+      </div>
+      <div *ngIf="messages.length === 0" class="no-messages">No messages yet. Be the first to post!</div>
+    </div>
+  </div>
+
+  <div *ngIf="!selectedEvent" class="no-selection">
+    <p>Select an event to view or post messages</p>
+  </div>
+</div>

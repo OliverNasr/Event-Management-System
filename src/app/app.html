@@ -1,0 +1,25 @@
+<div class="app-container">
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>{{ title }}</h1>
+    </div>
+    <ul class="nav-links">
+      <li><a routerLink="/account" routerLinkActive="active">Account</a></li>
+      <li><a routerLink="/events" routerLinkActive="active">Events</a></li>
+      <li><a routerLink="/tickets" routerLinkActive="active">Tickets</a></li>
+      <li><a routerLink="/promotional" routerLinkActive="active">Promotional</a></li>
+      <li><a routerLink="/communication" routerLinkActive="active">Communication</a></li>
+      <li *ngIf="(currentUser$ | async) as user">
+        <span class="user-info">{{ user.username }}</span>
+      </li>
+    </ul>
+  </nav>
+
+  <main class="main-content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 Event Management Platform.</p>
+  </footer>
+</div>

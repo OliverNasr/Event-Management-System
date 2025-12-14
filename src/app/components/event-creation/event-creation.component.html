@@ -1,0 +1,95 @@
+<div class="event-creation-container">
+  <h1>{{ isEditing ? 'Edit Event' : 'Create New Event' }}</h1>
+
+  <div class="form-section">
+    <form (ngSubmit)="isEditing ? updateEvent() : createEvent()">
+      <div class="form-group">
+        <label>Event Title:</label>
+        <input type="text" [(ngModel)]="formData.title" name="title" required>
+      </div>
+
+      <div class="form-group">
+        <label>Description:</label>
+        <textarea [(ngModel)]="formData.description" name="description" rows="4" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>Category:</label>
+        <select [(ngModel)]="formData.category" name="category" required>
+          <option value="">Select a category</option>
+          <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Date:</label>
+        <input type="datetime-local" [(ngModel)]="formData.date" name="date" required>
+      </div>
+
+      <div class="form-group">
+        <label>Location:</label>
+        <input type="text" [(ngModel)]="formData.location" name="location" required>
+      </div>
+
+      <div class="form-group">
+        <label>Video URL:</label>
+        <input type="url" [(ngModel)]="formData.videoUrl" name="videoUrl">
+      </div>
+
+      <div class="form-group">
+        <label>Base Ticket Price:</label>
+        <input type="number" [(ngModel)]="formData.ticketPrice" name="ticketPrice" min="0" step="0.01" required>
+      </div>
+
+      <h3>Ticket Types</h3>
+      <div *ngFor="let ticketType of formData.ticketTypes; let i = index" class="ticket-type-group">
+        <div class="form-group">
+          <label>Type Name:</label>
+          <input type="text" [(ngModel)]="ticketType.name" [name]="'ticketName' + i">
+        </div>
+        <div class="form-group">
+          <label>Quantity:</label>
+          <input type="number" [(ngModel)]="ticketType.quantity" [name]="'ticketQty' + i" min="0">
+        </div>
+        <div class="form-group">
+          <label>Price Modifier (%):</label>
+          <input type="number" [(ngModel)]="ticketType.priceModifier" [name]="'ticketPrice' + i" step="0.01">
+        </div>
+        <button type="button" (click)="removeTicketType(i)" class="btn-remove">Remove</button>
+      </div>
+
+      <button type="button" (click)="addTicketType()" class="btn-secondary">Add Ticket Type</button>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">{{ isEditing ? 'Update Event' : 'Create Event' }}</button>
+        <button type="button" (click)="resetForm()" class="btn-secondary">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <h2>Your Events</h2>
+  <div class="events-list">
+    <div *ngFor="let event of events" class="event-card">
+      <h3>{{ event.title }}</h3>
+      <p><strong>Category:</strong> {{ event.category }}</p>
+      <p><strong>Date:</strong> {{ event.date | date: 'short' }}</p>
+      <p><strong>Location:</strong> {{ event.location }}</p>
+      <p>{{ event.description }}</p>
+      <p><strong>Average Rating:</strong> {{ getAverageRating(event.id!) | number:'1.1-1' }} / 5</p>
+      <div class="reviews-section">
+        <h4>Reviews</h4>
+        <div *ngFor="let review of getReviewsForEvent(event.id!)" class="review">
+          <p><strong>{{ review.username }}</strong> ({{ review.rating }}/5)</p>
+          <p>{{ review.comment }}</p>
+          <p><small>{{ review.createdDate | date: 'short' }}</small></p>
+        </div>
+        <div *ngIf="getReviewsForEvent(event.id!).length === 0" class="no-reviews">No reviews yet.</div>
+      </div>
+      <div class="event-actions">
+        <button (click)="editEvent(event)" class="btn-edit">Edit</button>
+        <button (click)="deleteEvent(event.id)" class="btn-delete">Delete</button>
+      </div>
+    </div>
+    <div *ngIf="events.length === 0" class="no-events">No events created yet.</div>
+  </div>
+</div>
